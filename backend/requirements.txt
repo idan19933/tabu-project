@@ -15,3 +15,9 @@ numpy-financial==1.0.0
 openpyxl==3.1.5
 anthropic>=0.39.0
 httpx>=0.27.0
+playwright>=1.40.0   # mavat נספחים resolver (reCAPTCHA-gated search via real browser)
+pyshp>=2.3.0         # plan analyzer: read MAVAT MVT_* shapefiles (deterministic)
+shapely>=2.0.0       # plan analyzer: plot geometry + building-line association
+# (pymupdf above doubles as the scanned-PDF renderer for the vision layer —
+#  no poppler/tesseract needed; vision reading uses the anthropic SDK + Claude)
+pyproj>=3.6.0         # dossier: WGS84<->ITM(2039) for point-in-plot

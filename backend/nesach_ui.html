@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>נסח טאבו — הזמנה לפי גוש/חלקה</title>
+<style>
+  :root{
+    --bg:#0f172a; --panel:#1e293b; --panel2:#273449; --line:#334155;
+    --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --accent2:#0ea5e9;
+    --ok:#22c55e; --err:#f87171; --warn:#fbbf24;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:
+       radial-gradient(1200px 600px at 80% -10%, #15315a 0%, var(--bg) 55%);
+       color:var(--text);min-height:100vh;padding:32px 16px}
+  .wrap{max-width:760px;margin:0 auto}
+  h1{font-size:26px;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 24px;font-size:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+       padding:20px;margin-top:20px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .fld{display:flex;flex-direction:column;gap:4px}
+  .fld label{font-size:13px;color:var(--muted)}
+  input[type=text],input[type=email]{background:var(--panel2);border:1px solid var(--line);
+       color:var(--text);border-radius:10px;padding:12px 14px;font-size:16px;outline:none;width:100%}
+  input:focus{border-color:var(--accent)}
+  button{cursor:pointer;border:none;border-radius:10px;font-size:15px;font-weight:600;
+       padding:13px 20px;background:linear-gradient(180deg,var(--accent),var(--accent2));
+       color:#04283b;transition:filter .15s}
+  button:hover{filter:brightness(1.08)} button:disabled{opacity:.5;cursor:default}
+  button.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+  button.pay{background:linear-gradient(180deg,#34d399,#10b981);color:#03301f}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .hint{color:var(--muted);font-size:13px;margin:10px 2px}
+  .chk{display:flex;gap:8px;align-items:center;cursor:pointer;color:var(--muted);font-size:13px}
+  .spinner{display:inline-block;width:16px;height:16px;border:3px solid #ffffff55;
+       border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-3px;margin-right:8px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .muted{color:var(--muted)} .err{color:var(--err)} .ok{color:var(--ok)} .warn{color:var(--warn)}
+  .total{font-size:40px;font-weight:800;color:var(--ok);margin:6px 0}
+  .badge{background:var(--panel2);border:1px solid var(--line);border-radius:999px;
+       padding:4px 12px;font-size:13px;color:var(--muted)}
+  .line{background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+       padding:12px 14px;margin-top:8px}
+  .steps{margin:10px 0 0;padding:0;list-style:none;font-size:13px;color:var(--muted)}
+  .steps li{padding:5px 0;border-bottom:1px dashed var(--line)}
+  .steps li:last-child{border-bottom:none}
+  details{margin-top:12px} summary{cursor:pointer;color:var(--accent);font-size:13px}
+  .files a{display:flex;justify-content:space-between;align-items:center;text-decoration:none;
+       color:var(--text);background:var(--panel2);border:1px solid var(--line);
+       border-radius:10px;padding:12px 14px;margin-top:8px}
+  .files a:hover{border-color:var(--accent)}
+  .note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6}
+  .pill{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;margin-inline-start:8px}
+  .pill.ok{background:#06351f;color:#5ee9a3;border:1px solid #15613b}
+  .pill.wait{background:#3a2e06;color:#f5d06b;border:1px solid #7a611a}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>נסח טאבו · הזמנה לפי גוש/חלקה</h1>
+  <p class="sub">ממלא אוטומטית את טופס "מקרקעין ברשת" עד דף התשלום. האגרה ~₪18 לנסח רגיל.</p>
+
+  <div class="card">
+    <div class="grid">
+      <div class="fld"><label>גוש *</label><input type="text" id="gush" inputmode="numeric" placeholder="6961"></div>
+      <div class="fld"><label>חלקה *</label><input type="text" id="helka" inputmode="numeric" placeholder="95"></div>
+      <div class="fld"><label>תת-חלקה (לבית משותף)</label><input type="text" id="tat" inputmode="numeric" placeholder="1"></div>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <div class="fld"><label>שם המבקש (לתשלום)</label><input type="text" id="name" placeholder="שם מלא"></div>
+      <div class="fld"><label>דוא"ל (לקבלת הנסח)</label><input type="email" id="email" placeholder="you@example.com"></div>
+    </div>
+
+    <div class="actions">
+      <button id="checkBtn" onclick="run(false)">בדוק זמינות ואגרה</button>
+      <button id="payBtn" class="pay" onclick="run(true)">המשך לתשלום (פתרון Captcha ידני)</button>
+    </div>
+    <label class="chk" style="margin-top:12px">
+      <input type="checkbox" id="visible" checked> פתח דפדפן גלוי (חובה לתשלום — פותרים את ה-Captcha בחלון)
+    </label>
+    <div class="note">
+      "בדוק זמינות ואגרה" מריץ את כל התהליך ועוצר בדף האישור — לא נוצרת הזמנה ולא מחויב תשלום.<br>
+      "המשך לתשלום" פותח דפדפן, ממלא הכל, ואז <b>אתה</b> פותר את ה-reCAPTCHA ומשלם ₪18 בחלון. הנסח החתום יישמר וקישור יופיע כאן.
+      איננו פותרים Captcha אוטומטית באתר ממשלתי.
+    </div>
+  </div>
+
+  <div id="out"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const out = $('out');
+
+function slug(g,h,t){ return g+'_'+h+(t?('_'+t):''); }
+
+async function run(pay){
+  const gush=$('gush').value.trim(), helka=$('helka').value.trim(),
+        tat=$('tat').value.trim(), name=$('name').value.trim(), email=$('email').value.trim();
+  if(!gush || !helka){ out.innerHTML='<div class="card err">יש להזין גוש וחלקה.</div>'; return; }
+  if(pay && (!name || !email)){ out.innerHTML='<div class="card warn">לתשלום יש להזין שם ודוא"ל אמיתיים.</div>'; return; }
+
+  const cb=$('checkBtn'), pb=$('payBtn');
+  cb.disabled=pb.disabled=true;
+  const active = pay?pb:cb;
+  const label = active.textContent;
+  active.innerHTML = (pay?'ממתין לתשלום…':'בודק…')+'<span class="spinner"></span>';
+
+  const headless = (pay ? false : !$('visible').checked);
+  const params = new URLSearchParams({gush, helka, headless});
+  if(tat) params.set('tat_helka', tat);
+  if(name) params.set('name', name);
+  if(email) params.set('email', email);
+  if(pay){ params.set('pause_for_human','true'); params.set('wait_minutes','20'); }
+
+  if(pay) out.innerHTML = '<div class="card warn">נפתח דפדפן וכל השדות מתמלאים אוטומטית. בסוף יופיע ה-reCAPTCHA — פתור אותו והשלם את התשלום (₪18) בחלון.<br><b>לאחר התשלום המערכת ממתינה לנסח שמגיע במייל וקולטת אותו אוטומטית — זה עשוי לקחת מספר דקות. אל תסגור את הדף.</b><span class="spinner"></span></div>';
+
+  try{
+    const r = await fetch('/api/nesach/recon?'+params.toString());
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.detail || ('שגיאה '+r.status));
+    render(d, {gush,helka,tat});
+  }catch(err){
+    out.innerHTML = '<div class="card err">שגיאה: '+err.message+'</div>';
+  }finally{
+    cb.disabled=pb.disabled=false; active.textContent = label;
+  }
+}
+
+function render(d, q){
+  // נסח already stored, or grabbed from cache/email -> present it directly
+  const pdfUrl = d.pdf_url || (d.nesach && d.nesach.pdf_url);
+  if(pdfUrl){
+    const src = d.already_in_system ? 'כבר במערכת' :
+                (d.source==='email' ? 'נקלט מהמייל' :
+                 d.source==='cache' ? 'מהמאגר' : 'הופק');
+    out.innerHTML =
+      '<div class="card"><div class="row"><span class="pill ok">✓ '+src+'</span>'+
+      (d.fee?'<span class="badge">אגרה: '+d.fee+'</span>':'')+'</div>'+
+      '<div class="line" style="margin-top:14px">גוש '+(d.gush||q.gush)+' · חלקה '+(d.helka||q.helka)+
+        (q.tat||d.tat_helka?(' · תת '+(d.tat_helka||q.tat)):'')+'</div>'+
+      '<div class="files ok" style="margin-top:14px"><a href="'+pdfUrl+'" download>'+
+        '<span>📄 נסח טאבו חתום</span><span class="ok">פתח / הורד ⬇</span></a></div>'+
+      '</div>';
+    return;
+  }
+  if(d.waiting_for_email && !pdfUrl){
+    out.innerHTML = '<div class="card warn">התשלום זוהה. ממתין לנסח מהמייל — לא נמצא עדיין. '+
+      'נסה שוב בעוד מספר דקות (כפתור "בדוק זמינות") או בדוק את תיבת המייל.'+
+      (d.mail_error?'<div class="note err">'+d.mail_error+'</div>':'')+'</div>';
+    return;
+  }
+
+  const conf = d.confirmation || {};
+  const dir = slug(q.gush,q.helka,q.tat);
+  let status='', cls='';
+  if(d.payment_completed){ status='הנסח הופק ושולם'; cls='ok'; }
+  else if(d.reached_captcha_challenge){ status='הגיע ל-Captcha — לא הושלם תשלום'; cls='wait'; }
+  else if(d.reached_payment_step){ status='הגיע לדף האישור (לא שולם)'; cls='ok'; }
+  else { status='לא הגיע לדף התשלום'; cls='wait'; }
+
+  // real validation errors (not the standard disclaimer)
+  const errs = (d.errors||[]).filter(e => e.indexOf('טרם התשלום')<0);
+
+  let html = '<div class="card">';
+  html += '<div class="row"><span class="pill '+(cls==='ok'?'ok':'wait')+'">'+status+'</span></div>';
+
+  if(errs.length){
+    html += '<div class="line err" style="margin-top:14px">⚠ '+errs.join('<br>')+'</div>';
+  }
+
+  if(conf.total){
+    html += '<div style="margin-top:14px"><div class="muted" style="font-size:13px">סה"כ אגרה לתשלום</div>'+
+            '<div class="total">'+conf.total+'</div></div>';
+    (conf.lines||[]).forEach(l => html += '<div class="line">'+l+'</div>');
+  }
+
+  // issued PDF(s)
+  const dls = d.downloads||[];
+  if(dls.length){
+    html += '<div class="files ok" style="margin-top:16px">'+ dls.map(f=>{
+      const url='/nesach-files/'+encodeURIComponent(dir)+'/'+encodeURIComponent(f.name);
+      return '<a href="'+url+'" download><span>📄 '+f.name+'</span><span class="ok">הורדת הנסח ⬇</span></a>';
+    }).join('')+'</div>';
+  }
+
+  // blockers
+  const bl=(d.blockers||[]).filter(b=>b.indexOf('reCAPTCHA')<0 && b.indexOf('captcha-iframe')<0 && b.indexOf('login wall')<0);
+  if(bl.length) html += '<div class="note warn">חסמים: '+bl.join(' · ')+'</div>';
+
+  // steps (collapsible)
+  if(d.steps && d.steps.length){
+    html += '<details><summary>פירוט שלבים ('+d.steps.length+')</summary><ul class="steps">'+
+            d.steps.map(s=>'<li>'+s+'</li>').join('')+'</ul></details>';
+  }
+  html += '</div>';
+  out.innerHTML = html;
+}
+</script>
+</body>
+</html>

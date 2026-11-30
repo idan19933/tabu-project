@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תיק כתובת — נסח טאבו + תכניות חלות</title>
+<style>
+  :root{--bg:#0f172a;--panel:#1e293b;--panel2:#273449;--line:#334155;--text:#e2e8f0;
+    --muted:#94a3b8;--accent:#38bdf8;--accent2:#0ea5e9;--ok:#22c55e;--err:#f87171;--warn:#fbbf24;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Arial,sans-serif;color:var(--text);min-height:100vh;padding:32px 16px;
+    background:radial-gradient(1200px 600px at 80% -10%, #15315a 0%, var(--bg) 55%)}
+  .wrap{max-width:820px;margin:0 auto}
+  h1{font-size:26px;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 22px;font-size:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:18px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .fld{display:flex;flex-direction:column;gap:4px}.fld label{font-size:13px;color:var(--muted)}
+  input[type=text]{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:12px 14px;font-size:16px;outline:none;width:100%}
+  input:focus{border-color:var(--accent)}
+  button{cursor:pointer;border:none;border-radius:10px;font-size:15px;font-weight:600;padding:13px 20px;color:#04283b;
+    background:linear-gradient(180deg,var(--accent),var(--accent2));transition:filter .15s}
+  button:hover{filter:brightness(1.08)}button:disabled{opacity:.5;cursor:default}
+  button.pay{background:linear-gradient(180deg,#34d399,#10b981);color:#03301f}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .chk{display:flex;gap:8px;align-items:center;cursor:pointer;color:var(--muted);font-size:13px;margin-top:12px}
+  .spinner{display:inline-block;width:16px;height:16px;border:3px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-3px;margin-right:8px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .muted{color:var(--muted)}.err{color:var(--err)}.ok{color:var(--ok)}.warn{color:var(--warn)}
+  .pill{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px}
+  .pill.ok{background:#06351f;color:#5ee9a3;border:1px solid #15613b}
+  .pill.muted{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+  .line{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:8px}
+  .sec-title{font-weight:700;font-size:15px;margin:18px 0 6px}
+  .files a{display:flex;justify-content:space-between;text-decoration:none;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:8px}
+  .files a:hover{border-color:var(--accent)}
+  .plan{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:8px;flex-wrap:wrap}
+  .note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6}
+  .kv{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>תיק כתובת · נסח טאבו + תכניות חלות</h1>
+  <p class="sub">מזינים כתובת או גוש/חלקה → מקבלים את הנסח (מהמאגר אם כבר שולם) ואת כל התכניות החלות עם נתוני המגרש.</p>
+
+  <div class="card">
+    <div class="fld"><label>כתובת (או מלאו גוש/חלקה למטה)</label>
+      <input type="text" id="address" placeholder="דיזנגוף 251, תל אביב"></div>
+    <div class="grid" style="margin-top:12px">
+      <div class="fld"><label>גוש</label><input type="text" id="gush" inputmode="numeric" placeholder="6961"></div>
+      <div class="fld"><label>חלקה</label><input type="text" id="helka" inputmode="numeric" placeholder="95"></div>
+      <div class="fld"><label>תת-חלקה</label><input type="text" id="tat" inputmode="numeric" placeholder="1"></div>
+    </div>
+    <div class="actions">
+      <button id="dryBtn" onclick="run(true)">בנה תיק (תצוגה — ללא תשלום)</button>
+      <button id="liveBtn" class="pay" onclick="run(false)">בנה תיק + הזמן נסח (₪18 אם לא במאגר)</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="fetchPlans"> הורד ונתח את התכניות (איטי; ברירת מחדל: רק רשימת תכניות חלות)</label>
+    <div class="note">תצוגה (dry-run) מריצה את כל השרשרת ללא חיוב: מאתרת מגרש, מציגה תכניות חלות, ומציגה את הנסח אם כבר שולם.
+      "הזמן נסח" פותח דפדפן לתשלום (פותרים Captcha, ₪18) רק אם הנסח לא במאגר — ואז קולט מהמייל.</div>
+  </div>
+
+  <div id="out"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const out=$('out');
+let LAST=null;   // last resolved parcel {gush,helka,tat}
+
+async function orderTat(){
+  const tat=($('ordTat')?$('ordTat').value.trim():'');
+  if(!LAST||!LAST.gush||!LAST.helka){ alert('בנה תיק קודם'); return; }
+  if(!tat){ alert('הזן מספר תת-חלקה'); return; }
+  out.insertAdjacentHTML('afterbegin','<div class="card warn">מזמין נסח לתת-חלקה '+tat+
+    ' — ייפתח דפדפן לתשלום (₪18, פתור Captcha). לאחר התשלום נמתין לנסח מהמייל (מספר דקות)…<span class="spinner"></span></div>');
+  try{
+    const r=await fetch('/api/dossier',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({gush:LAST.gush,helka:LAST.helka,tat:tat,order_nesach:true,dry_run:false,fetch_plans:false,headless:false})});
+    const d=await r.json(); if(!r.ok) throw new Error(d.detail||('שגיאה '+r.status));
+    render(d);
+  }catch(e){ out.innerHTML='<div class="card err">שגיאה בהזמנה: '+e.message+'</div>'; }
+}
+
+async function run(dry){
+  const address=$('address').value.trim();
+  const gush=$('gush').value.trim(), helka=$('helka').value.trim(), tat=$('tat').value.trim();
+  if(!address && !(gush&&helka)){ out.innerHTML='<div class="card err">הזינו כתובת או גוש+חלקה.</div>'; return; }
+  const db=$('dryBtn'), lb=$('liveBtn'); db.disabled=lb.disabled=true;
+  const active=dry?db:lb; const label=active.textContent;
+  active.innerHTML=(dry?'בונה תיק':'מזמין')+'<span class="spinner"></span>';
+  out.innerHTML='<div class="card warn">מאתר מגרש ומחפש תכניות חלות במאב"ת (דפדפן אמיתי, ~30–60ש\')…'+
+    (dry?'':' אם הנסח לא במאגר — ייפתח דפדפן לתשלום.')+'<span class="spinner"></span></div>';
+  const body={dry_run:dry, fetch_plans:$('fetchPlans').checked, headless:true,
+              order_nesach:!dry, analyze_vision:$('fetchPlans').checked};
+  if(address) body.address=address;
+  if(gush) body.gush=gush; if(helka) body.helka=helka; if(tat) body.tat=tat;
+  try{
+    const r=await fetch('/api/dossier',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.detail||('שגיאה '+r.status));
+    render(d);
+  }catch(e){ out.innerHTML='<div class="card err">שגיאה: '+e.message+'</div>'; }
+  finally{ db.disabled=lb.disabled=false; active.textContent=label; }
+}
+
+function render(d){
+  if(d.status==='error'){ out.innerHTML='<div class="card err">לא ניתן לאתר מגרש: '+(d.error||'')+'</div>'; return; }
+  const p=d.parcel||{}, pt=d.point||{}, n=d.nesach||{};
+  LAST=p;
+  let html='<div class="card">';
+  html+='<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">'+
+    '<strong style="font-size:18px">גוש '+(p.gush||'')+' · חלקה '+(p.helka||'')+(p.tat?(' · תת '+p.tat):'')+'</strong>'+
+    '<span class="pill '+(d.dry_run?'muted':'ok')+'">'+(d.dry_run?'תצוגה (ללא חיוב)':'בוצע')+'</span></div>';
+  if(pt.display_name) html+='<div class="kv"><span>'+pt.display_name+'</span></div>';
+
+  // נסחי טאבו — all stored for this gush/helka (every תת-חלקה)
+  const list=d.nesachim||[];
+  html+='<div class="sec-title">נסחי טאבו ('+list.length+')</div>';
+  if(list.length){
+    list.forEach(x=>{
+      const tatTxt = x.tat_helka ? ('תת-חלקה '+x.tat_helka) : 'חלקה שלמה';
+      html+='<div class="files ok"><a href="'+x.pdf_url+'" download>'+
+        '<span>📄 '+tatTxt+(x.fee?(' · '+x.fee):'')+'</span>'+
+        '<span class="ok">פתח / הורד ⬇</span></a></div>';
+    });
+  } else {
+    html+='<div class="line muted">אין נסחים שמורים לחלקה זו עדיין.</div>';
+  }
+  // order another תת-חלקה
+  html+='<div class="kv" style="margin-top:10px;align-items:center">'+
+    '<span class="muted">הזמן נסח לתת-חלקה:</span>'+
+    '<input id="ordTat" type="text" inputmode="numeric" placeholder="מס\' תת-חלקה" '+
+      'style="width:120px;padding:8px 10px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px">'+
+    '<button class="pay" style="padding:9px 16px" onclick="orderTat()">הזמן (₪18)</button></div>';
+  if(n && n.status==='would_order'){
+    html+='<div class="note">החלקה שביקשת ('+(p.tat?('תת '+p.tat):'ללא תת')+') אינה במאגר — בתצוגה לא הוזמנה (אגרה ~₪'+(n.estimated_fee_ils||18)+').</div>';
+  } else if(n && n.status && n.status!=='issued' && !n.pdf_url){
+    html+='<div class="note muted">סטטוס הזמנה אחרונה: '+n.status+(n.mail_error?(' · '+n.mail_error):'')+'</div>';
+  }
+
+  // תכניות חלות — list + downloaded files + plot analysis
+  const plans=d.plans||[];
+  html+='<div class="sec-title">תכניות חלות ('+(d.covering_plans||[]).length+')</div>';
+  if(!plans.length) html+='<div class="line muted">לא נמצאו תכניות חלות.</div>';
+  plans.forEach(pl=>{
+    const plot=pl.plot;
+    let right = plot ? ('<span class="ok">מגרש '+(pl.plot_num||'')+' · '+(plot.land_use||'')+'</span>')
+                     : ('<span class="muted">'+(pl.note||pl.error||'')+'</span>');
+    html+='<div class="plan"><strong>'+pl.number+'</strong>'+right+'</div>';
+    if(plot){
+      const r=plot.rights||{};
+      html+='<div class="kv" style="margin:2px 6px 6px">'+
+        (plot.area_sqm?('<span>שטח '+plot.area_sqm+' מ"ר</span>'):'')+
+        (r.building_pct!=null?('<span>אחוזי בניה '+r.building_pct+'%</span>'):'')+
+        (r.total_building!=null?('<span>סה"כ בניה '+r.total_building+' מ"ר</span>'):'')+
+        (plot.floors?('<span>קומות '+plot.floors+'</span>'):'')+
+        (plot.units?('<span>יח"ד '+plot.units+'</span>'):'')+'</div>';
+    }
+    (pl.files||[]).forEach(f=>{
+      html+='<div class="files"><a href="'+f.url+'" download style="padding:8px 12px">'+
+        '<span class="muted">📎 '+f.name+'</span><span class="dl" style="color:var(--accent)">הורדה ⬇</span></a></div>';
+    });
+  });
+
+  html+='<div class="note">עלות בפועל: ₪'+(d.cost_ils||0)+
+    (d.notes&&d.notes.length?(' · '+d.notes.join(' · ')):'')+'</div>';
+  html+='</div>';
+  out.innerHTML=html;
+}
+</script>
+</body>
+</html>

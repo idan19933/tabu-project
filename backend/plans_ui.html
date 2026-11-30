@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>נספחי מינהל התכנון — חיפוש והורדה</title>
+<style>
+  :root{
+    --bg:#0f172a; --panel:#1e293b; --panel2:#273449; --line:#334155;
+    --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --accent2:#0ea5e9;
+    --ok:#22c55e; --err:#f87171;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:
+       radial-gradient(1200px 600px at 80% -10%, #15315a 0%, var(--bg) 55%);
+       color:var(--text);min-height:100vh;padding:32px 16px}
+  .wrap{max-width:860px;margin:0 auto}
+  h1{font-size:26px;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 24px;font-size:14px}
+  .searchbar{display:flex;gap:10px;background:var(--panel);padding:10px;
+       border-radius:14px;border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+  .searchbar input{flex:1;background:var(--panel2);border:1px solid var(--line);
+       color:var(--text);border-radius:10px;padding:14px 16px;font-size:17px;outline:none}
+  .searchbar input:focus{border-color:var(--accent)}
+  button{cursor:pointer;border:none;border-radius:10px;font-size:15px;font-weight:600;
+       padding:14px 22px;background:linear-gradient(180deg,var(--accent),var(--accent2));
+       color:#04283b;transition:filter .15s}
+  button:hover{filter:brightness(1.08)} button:disabled{opacity:.5;cursor:default}
+  .hint{color:var(--muted);font-size:13px;margin:10px 2px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+       padding:20px;margin-top:20px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .badge{background:var(--panel2);border:1px solid var(--line);border-radius:999px;
+       padding:4px 12px;font-size:13px;color:var(--muted)}
+  .sec{display:flex;justify-content:space-between;padding:10px 4px;border-bottom:1px dashed var(--line)}
+  .sec:last-child{border-bottom:none}
+  .sec .n{color:var(--accent);font-weight:700}
+  .files a{display:flex;justify-content:space-between;align-items:center;text-decoration:none;
+       color:var(--text);background:var(--panel2);border:1px solid var(--line);
+       border-radius:10px;padding:12px 14px;margin-top:8px;transition:border-color .15s}
+  .files a:hover{border-color:var(--accent)}
+  .files .sz{color:var(--muted);font-size:13px}
+  .dl{font-size:13px;color:var(--accent)}
+  .spinner{display:inline-block;width:18px;height:18px;border:3px solid #ffffff55;
+       border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-3px;margin-left:8px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .muted{color:var(--muted)} .err{color:var(--err)} .ok{color:var(--ok)}
+  .note{font-size:12px;color:var(--muted);margin-top:8px}
+  select{outline:none;background:var(--panel2);border:1px solid var(--line);
+       color:var(--text);border-radius:10px;padding:12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+       gap:10px;margin-top:12px}
+  .fld{display:flex;flex-direction:column;gap:3px;background:var(--panel2);
+       border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .fld .k{font-size:12px;color:var(--muted)}
+  .fld .v{font-weight:700;font-size:15px}
+  .fld .v.na{color:var(--muted);font-weight:400}
+  .divider{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>נספחי מינהל התכנון</h1>
+  <p class="sub">חיפוש תכנית לפי מספר והורדת כל הנספחים (תקנון · תשריט · נספחים · נוסחי פרסום)</p>
+
+  <div class="searchbar">
+    <input id="q" placeholder="מספר תכנית, למשל רג/1489" autofocus
+           onkeydown="if(event.key==='Enter')search()">
+    <button id="searchBtn" onclick="search()">חיפוש</button>
+  </div>
+  <div class="hint">החיפוש מריץ דפדפן אמיתי בצד השרת (עובר את reCAPTCHA), לכן ייקח כ-20–40 שניות.</div>
+  <label class="hint" style="display:flex;gap:8px;align-items:center;cursor:pointer">
+    <input type="checkbox" id="visible">
+    פתח דפדפן גלוי בעת ההורדה (שיעור הצלחה גבוה יותר במחשב מקומי; לא לשרת ללא מסך)
+  </label>
+
+  <div id="out"></div>
+</div>
+
+<script>
+const SECTIONS = {
+  rsInstructions:"תקנון / הוראות", rsTasrit:"תשריט", rsPlanDocs:"מסמכי התכנית",
+  rsPlanDocsAdd:"נספחים", rsPlanDocsGen:"מסמכים כלליים", rsPubDocs:"נוסחי פרסום",
+  rsMeetingsDocs:"מסמכי ישיבות"
+};
+let CURRENT = null;
+const out = document.getElementById('out');
+const fmtMB = b => (b/1048576).toFixed(2) + " MB";
+
+async function search(){
+  const q = document.getElementById('q').value.trim();
+  if(!q) return;
+  const btn = document.getElementById('searchBtn');
+  btn.disabled = true; btn.innerHTML = 'מחפש<span class="spinner"></span>';
+  out.innerHTML = '';
+  try{
+    const r = await fetch('/api/plans/' + encodeURIComponent(q));
+    if(!r.ok){ const e=await r.json().catch(()=>({detail:r.statusText}));
+      throw new Error(e.detail || ('שגיאה '+r.status)); }
+    const d = await r.json();
+    CURRENT = {q, mid:d.mid};
+    renderPlan(q, d);
+  }catch(err){
+    out.innerHTML = '<div class="card err">לא נמצא / שגיאה: '+err.message+'</div>';
+  }finally{
+    btn.disabled = false; btn.textContent = 'חיפוש';
+  }
+}
+
+function renderPlan(q, d){
+  const counts = {};
+  (d.documents||[]).forEach(x => counts[x.section]=(counts[x.section]||0)+1);
+  let secHtml = Object.keys(SECTIONS).filter(s=>counts[s]).map(s =>
+    `<div class="sec"><span>${SECTIONS[s]}</span><span class="n">${counts[s]}</span></div>`).join('');
+  out.innerHTML = `
+    <div class="card">
+      <div class="row">
+        <div><strong style="font-size:18px">תכנית ${q}</strong>
+             <div class="muted" style="font-size:13px">מזהה פנימי (mid): ${d.mid}</div></div>
+        <span class="badge">${d.doc_count} מסמכים</span>
+      </div>
+      <div style="margin-top:14px">${secHtml||'<span class="muted">אין פירוט מסמכים</span>'}</div>
+      <div style="margin-top:18px">
+        <button id="dlBtn" onclick="download()">הורד את כל הנספחים ⬇</button>
+        <div class="note">ההורדה אורזת כל מקטע ל-ZIP (תקנון, תשריט, נספחים…) ושומרת בשרת; קישורים יופיעו כאן.</div>
+      </div>
+      <div id="files"></div>
+
+      <div class="divider">
+        <button id="loadPlotsBtn" onclick="loadPlots()">🔍 נתח מגרש</button>
+        <div class="note">דורש שקבצי ה-SHP (קבצים דיגיטליים) כבר הורדו. רשימת המגרשים מיידית;
+          ניתוח מלא קורא את טבלת הזכויות בעזרת AI (איטי, ~30ש').</div>
+        <div id="analysis"></div>
+      </div>
+    </div>`;
+}
+
+async function loadPlots(){
+  const btn = document.getElementById('loadPlotsBtn');
+  btn.disabled = true; btn.innerHTML = 'טוען מגרשים<span class="spinner"></span>';
+  const el = document.getElementById('analysis'); el.innerHTML = '';
+  try{
+    const r = await fetch('/api/plans/' + encodeURIComponent(CURRENT.q) + '/plots');
+    if(!r.ok){ const e=await r.json().catch(()=>({detail:r.statusText}));
+      throw new Error(e.detail || ('שגיאה '+r.status)); }
+    const d = await r.json();
+    const opts = d.plots.map(p =>
+      `<option value="${p.plot}">${p.plot} — ${p.land_use} (${p.area_sqm} מ"ר)</option>`).join('');
+    el.innerHTML = `
+      <div class="row" style="gap:10px;margin-top:10px">
+        <select id="plotSel" style="flex:1">${opts}</select>
+        <label class="hint" style="display:flex;gap:6px;align-items:center;margin:0">
+          <input type="checkbox" id="vis" checked> טבלת זכויות (AI)</label>
+        <button id="anBtn" onclick="analyzePlot()">נתח</button>
+      </div>
+      <div id="plotResult"></div>`;
+  }catch(err){
+    el.innerHTML = '<div class="err" style="margin-top:10px">'+err.message+'</div>';
+  }finally{ btn.disabled = false; btn.textContent = '🔍 נתח מגרש'; }
+}
+
+async function analyzePlot(){
+  const num = document.getElementById('plotSel').value;
+  const vision = document.getElementById('vis').checked ? 'true' : 'false';
+  const btn = document.getElementById('anBtn');
+  btn.disabled = true; btn.innerHTML = 'מנתח<span class="spinner"></span>';
+  const el = document.getElementById('plotResult'); el.innerHTML = '';
+  try{
+    const r = await fetch('/api/plans/' + encodeURIComponent(CURRENT.q) +
+                          '/plots/' + encodeURIComponent(num) + '?vision=' + vision);
+    if(!r.ok){ const e=await r.json().catch(()=>({detail:r.statusText}));
+      throw new Error(e.detail || ('שגיאה '+r.status)); }
+    el.innerHTML = renderAnalysis(await r.json());
+  }catch(err){
+    el.innerHTML = '<div class="err" style="margin-top:10px">'+err.message+'</div>';
+  }finally{ btn.disabled = false; btn.textContent = 'נתח'; }
+}
+
+function fld(k, v){
+  const na = (v===null || v===undefined || v==='');
+  return `<div class="fld"><span class="k">${k}</span>
+          <span class="v${na?' na':''}">${na?'—':v}</span></div>`;
+}
+
+function renderAnalysis(a){
+  const r=a.rights||{}, bl=a.building_lines||{};
+  const m2 = v => (v||v===0) ? Number(v).toLocaleString()+' מ"ר' : null;
+  const pages = (a.sources&&a.sources.horaot_pages)||[];
+  return `<div class="card" style="margin-top:14px;background:var(--panel2)">
+    <div class="row"><strong style="font-size:16px">מגרש ${a.plot}</strong>
+      <span class="badge">${a.land_use||''}</span></div>
+    <div class="grid">
+      ${fld('שטח (SHP)', m2(a.area_sqm))}
+      ${fld('שטח (טבלה)', m2(a.area_sqm_table))}
+      ${(r.breakdown&&r.breakdown.length)
+        ? r.breakdown.map(c=>fld('שטחי בניה · '+c.header, m2(c.value))).join('')
+        : fld('עיקרי', m2(r.main_sqm))+fld('שירות', m2(r.service_sqm))+fld('סה"כ בניה', m2(r.total_building))}
+      ${fld('אחוזי בניה', r.building_pct!=null ? r.building_pct+'%' : null)}
+      ${fld('תכסית', r.coverage_pct!=null ? r.coverage_pct+'%' : null)}
+      ${fld('קומות', a.floors)}
+      ${fld('גובה', a.height_m!=null ? a.height_m+' מטר' : null)}
+      ${fld('יח"ד', a.units)}
+      ${fld('קווי בניין', (bl.geometry_types||[]).join(', '))}
+      ${fld('שימושים', a.uses)}
+    </div>
+    ${pages.length ? `<div class="note">טבלת זכויות נקראה ע"י AI מעמ' ${pages.join(', ')}
+       — ערכי עיקרי/שירות/גובה לאימות. השטח, הייעוד וקווי הבניין מדויקים (SHP).</div>` : ''}
+  </div>`;
+}
+
+async function download(){
+  const btn = document.getElementById('dlBtn');
+  btn.disabled = true; btn.innerHTML = 'מוריד (עד דקה)…<span class="spinner"></span>';
+  const filesEl = document.getElementById('files');
+  filesEl.innerHTML = '';
+  try{
+    const headless = document.getElementById('visible').checked ? 'false' : 'true';
+    const r = await fetch('/api/plans/' + encodeURIComponent(CURRENT.q) +
+                          '/appendices?headless=' + headless, {method:'POST'});
+    if(!r.ok){ const e=await r.json().catch(()=>({detail:r.statusText}));
+      throw new Error(e.detail || ('שגיאה '+r.status)); }
+    const m = await r.json();
+    const dir = CURRENT.q.replace(/[\/\\]/g,'_');
+    if(!m.files || !m.files.length){ filesEl.innerHTML='<div class="muted" style="margin-top:12px">לא נמצאו קבצים להורדה.</div>'; return; }
+    filesEl.innerHTML = '<div class="files ok" style="margin-top:14px">'+
+      m.files.map(f => {
+        const url = '/plans-files/'+encodeURIComponent(dir)+'/'+encodeURIComponent(f.name);
+        return `<a href="${url}" download><span>${f.name}</span>
+                <span><span class="sz">${fmtMB(f.bytes)}</span> <span class="dl">הורדה ⬇</span></span></a>`;
+      }).join('')+'</div>';
+  }catch(err){
+    filesEl.innerHTML = '<div class="err" style="margin-top:12px">שגיאה בהורדה: '+err.message+'</div>';
+  }finally{
+    btn.disabled = false; btn.textContent = 'הורד את כל הנספחים ⬇';
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+INFO:     Started server process [45116]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:httpx:HTTP Request: GET https://open.govmap.gov.il/geoserver/opendata/wfs?service=WFS&version=1.1.0&request=GetFeature&typeName=opendata%3APARCEL_ALL&outputFormat=application%2Fjson&CQL_FILTER=GUSH_NUM%3D6961+AND+PARCEL%3D95&srsName=EPSG%3A4326&maxFeatures=1 "HTTP/1.1 200 OK"
+INFO:app.services.parcel_locator:GovMap WFS success on attempt 1 for 6961/95
+INFO:mavat_resolver:search_by_parcel \u05d2\u05d5\u05e9 6961 -> 4 plans: ['\u05ea\u05d0/1219', '\u05ea\u05d0/1528', '\u05ea\u05d0/1394', '\u05ea\u05d0/1918']
+INFO:mavat_resolver:plan \u05ea\u05d0/1918: 0 buttons / 0 sections: []
+INFO:mavat_resolver:plan \u05ea\u05d0/1918: 0 sections, 0 files saved
+INFO:     127.0.0.1:63325 - "POST /api/dossier HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57099 - "GET /dossier-ui HTTP/1.1" 200 OK
+INFO:httpx:HTTP Request: GET https://nominatim.openstreetmap.org/search?q=%D7%93%D7%99%D7%96%D7%A0%D7%92%D7%95%D7%A3+251%2C+%D7%AA%D7%9C+%D7%90%D7%91%D7%99%D7%91%2C+Israel&format=json&limit=1&countrycodes=il "HTTP/1.1 200 OK"
+INFO:httpx:HTTP Request: GET https://open.govmap.gov.il/geoserver/opendata/wfs?service=WFS&version=1.1.0&request=GetFeature&typeName=opendata%3APARCEL_ALL&outputFormat=application%2Fjson&srsName=EPSG%3A2039&BBOX=178889.23233779042%2C666561.3020225305%2C179189.23233779042%2C666861.3020225305%2CEPSG%3A2039&maxFeatures=200 "HTTP/1.1 200 OK"
+INFO:mavat_resolver:search_by_parcel \u05d2\u05d5\u05e9 6961 -> 4 plans: ['\u05ea\u05d0/1219', '\u05ea\u05d0/1528', '\u05ea\u05d0/1394', '\u05ea\u05d0/1918']
+INFO:nesach_recon:[6961/95] opened ordering app
+INFO:nesach_recon:[6961/95] selected \u05e0\u05e1\u05d7 type (navigated to request flow)
+INFO:nesach_recon:[6961/95] filled \u05e9\u05dd (placeholder)
+INFO:nesach_recon:[6961/95] filled email verify
+INFO:nesach_recon:[6961/95] filled email=recon.probe@example.com
+INFO:nesach_recon:[6961/95] filled phone (placeholder)
+INFO:nesach_recon:[6961/95] clicked advance (step 2)
+INFO:nesach_recon:[6961/95] selected search mode \u05d2\u05d5\u05e9 \u05d5\u05d7\u05dc\u05e7\u05d4
+INFO:nesach_recon:[6961/95] filled \u05d2\u05d5\u05e9=6961
+INFO:nesach_recon:[6961/95] filled \u05d7\u05dc\u05e7\u05d4=95
+INFO:nesach_recon:[6961/95] clicked \u05d4\u05d5\u05e1\u05e4\u05d4 (added parcel to order)
+INFO:nesach_recon:[6961/95] advance blocked by validation: \u05d4\u05e0\u05db\u05e1 \u05e8\u05e9\u05d5\u05dd \u05db\u05d1\u05d9\u05ea \u05de\u05e9\u05d5\u05ea\u05e3 \u05d9\u05e9 \u05dc\u05d4\u05d6\u05d9\u05df \u05ea\u05ea \u05d7\u05dc\u05e7\u05d4
+INFO:nesach_recon:[6961/95] did not reach payment; see final snapshot + blockers
+INFO:     127.0.0.1:57099 - "POST /api/dossier HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61717 - "GET /plans-files/%D7%AA%D7%90_1394/%D7%AA%D7%90_%201394_%D7%94%D7%95%D7%A8%D7%90%D7%95%D7%AA%20.zip HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50522 - "GET /plans-files/%D7%AA%D7%90_1394/%D7%AA%D7%90_%201394_%D7%AA%D7%A9%D7%A8%D7%99%D7%98%20.zip HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64345 - "GET /dossier-ui HTTP/1.1" 200 OK
+INFO:httpx:HTTP Request: GET https://nominatim.openstreetmap.org/search?q=%D7%9E%D7%99%D7%9B%D7%9C+%D7%99%D7%97%D7%99%D7%90%D7%9C+%D7%A4%D7%99%D7%A0%D7%A1+22%2C+%D7%A4%D7%AA%D7%97+%D7%AA%D7%A7%D7%95%D7%95%D7%94%2C+Israel&format=json&limit=1&countrycodes=il "HTTP/1.1 200 OK"
+INFO:httpx:HTTP Request: GET https://open.govmap.gov.il/geoserver/opendata/wfs?service=WFS&version=1.1.0&request=GetFeature&typeName=opendata%3APARCEL_ALL&outputFormat=application%2Fjson&srsName=EPSG%3A2039&BBOX=189686.69374681346%2C664939.8487102829%2C189986.69374681346%2C665239.8487102829%2CEPSG%3A2039&maxFeatures=200 "HTTP/1.1 200 OK"
+INFO:mavat_resolver:search_by_parcel \u05d2\u05d5\u05e9 6388 -> 3 plans: ['4000252741', '\u05e4\u05ea/1157/', '4005285678']
+INFO:nesach_recon:[6388/561] opened ordering app
+INFO:nesach_recon:[6388/561] selected \u05e0\u05e1\u05d7 type (navigated to request flow)
+INFO:nesach_recon:[6388/561] filled \u05e9\u05dd (placeholder)
+INFO:nesach_recon:[6388/561] filled email verify
+INFO:nesach_recon:[6388/561] filled email=recon.probe@example.com
+INFO:nesach_recon:[6388/561] filled phone (placeholder)
+INFO:nesach_recon:[6388/561] clicked advance (step 2)
+INFO:nesach_recon:[6388/561] selected search mode \u05d2\u05d5\u05e9 \u05d5\u05d7\u05dc\u05e7\u05d4
+INFO:nesach_recon:[6388/561] filled \u05d2\u05d5\u05e9=6388
+INFO:nesach_recon:[6388/561] filled \u05d7\u05dc\u05e7\u05d4=561
+INFO:nesach_recon:[6388/561] clicked \u05d4\u05d5\u05e1\u05e4\u05d4 (added parcel to order)
+INFO:nesach_recon:[6388/561] advance blocked by validation: \u05d4\u05e0\u05db\u05e1 \u05e8\u05e9\u05d5\u05dd \u05db\u05d1\u05d9\u05ea \u05de\u05e9\u05d5\u05ea\u05e3 \u05d9\u05e9 \u05dc\u05d4\u05d6\u05d9\u05df \u05ea\u05ea \u05d7\u05dc\u05e7\u05d4
+INFO:nesach_recon:[6388/561] did not reach payment; see final snapshot + blockers
+INFO:     127.0.0.1:64345 - "POST /api/dossier HTTP/1.1" 200 OK
+INFO:httpx:HTTP Request: GET https://nominatim.openstreetmap.org/search?q=%D7%9E%D7%99%D7%9B%D7%9C+%D7%99%D7%97%D7%99%D7%90%D7%9C+%D7%A4%D7%99%D7%A0%D7%A1+22%2C+%D7%A4%D7%AA%D7%97+%D7%AA%D7%A7%D7%95%D7%95%D7%94%2C+Israel&format=json&limit=1&countrycodes=il "HTTP/1.1 200 OK"
+INFO:httpx:HTTP Request: GET https://open.govmap.gov.il/geoserver/opendata/wfs?service=WFS&version=1.1.0&request=GetFeature&typeName=opendata%3APARCEL_ALL&outputFormat=application%2Fjson&srsName=EPSG%3A2039&BBOX=189686.69374681346%2C664939.8487102829%2C189986.69374681346%2C665239.8487102829%2CEPSG%3A2039&maxFeatures=200 "HTTP/1.1 200 OK"
+INFO:mavat_resolver:search_by_parcel \u05d2\u05d5\u05e9 6388 -> 3 plans: ['4000252741', '\u05e4\u05ea/1157/', '4005285678']
+INFO:mavat_resolver:plan \u05e4\u05ea/1157/: 0 buttons / 0 sections: []
+INFO:mavat_resolver:plan \u05e4\u05ea/1157/: 0 sections, 0 files saved
+INFO:nesach_recon:[6388/561] opened ordering app
+INFO:nesach_recon:[6388/561] selected \u05e0\u05e1\u05d7 type (navigated to request flow)
+INFO:nesach_recon:[6388/561] filled \u05e9\u05dd (placeholder)
+INFO:nesach_recon:[6388/561] filled email verify
+INFO:nesach_recon:[6388/561] filled email=recon.probe@example.com
+INFO:nesach_recon:[6388/561] filled phone (placeholder)
+INFO:nesach_recon:[6388/561] clicked advance (step 2)
+INFO:nesach_recon:[6388/561] selected search mode \u05d2\u05d5\u05e9 \u05d5\u05d7\u05dc\u05e7\u05d4
+INFO:nesach_recon:[6388/561] filled \u05d2\u05d5\u05e9=6388
+INFO:nesach_recon:[6388/561] filled \u05d7\u05dc\u05e7\u05d4=561
+INFO:nesach_recon:[6388/561] clicked \u05d4\u05d5\u05e1\u05e4\u05d4 (added parcel to order)
+INFO:nesach_recon:[6388/561] advance blocked by validation: \u05d4\u05e0\u05db\u05e1 \u05e8\u05e9\u05d5\u05dd \u05db\u05d1\u05d9\u05ea \u05de\u05e9\u05d5\u05ea\u05e3 \u05d9\u05e9 \u05dc\u05d4\u05d6\u05d9\u05df \u05ea\u05ea \u05d7\u05dc\u05e7\u05d4
+INFO:nesach_recon:[6388/561] did not reach payment; see final snapshot + blockers
+INFO:     127.0.0.1:58007 - "POST /api/dossier HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63827 - "GET /plans-files/%D7%AA%D7%90_1219/%D7%AA%D7%90_%201219_%D7%94%D7%95%D7%A8%D7%90%D7%95%D7%AA%20.zip HTTP/1.1" 200 OK
